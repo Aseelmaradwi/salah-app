@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق تعلم الصلاة الذكي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeIn 1s;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px;
+            background: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .tab:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideUp 0.5s;
+        }
+        
+        .prayer-time {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            margin: 15px 0;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 15px;
+            transition: transform 0.3s;
+            animation: slideIn 0.5s;
+        }
+        
+        .prayer-time:hover {
+            transform: scale(1.05);
+        }
+        
+        .prayer-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .prayer-clock {
+            font-size: 1.8em;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .challenge-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .question {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .option {
+            padding: 15px;
+            background: white;
+            border: 3px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1em;
+        }
+        
+        .option:hover:not(.correct):not(.wrong) {
+            border-color: #667eea;
+            transform: translateX(-5px);
+        }
+        
+        .option.correct {
+            background: #4ade80;
+            color: white;
+            border-color: #22c55e;
+            animation: pulse 0.5s;
+        }
+        
+        .option.wrong {
+            background: #f87171;
+            color: white;
+            border-color: #ef4444;
+            animation: shake 0.5s;
+        }
+        
+        .score {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+        
+        .level-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+        
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            line-height: 1.8;
+            animation: slideDown 0.5s;
+        }
+        
+        .feedback.correct {
+            background: #d1fae5;
+            border: 2px solid #10b981;
+            color: #065f46;
+        }
+        
+        .feedback.incorrect {
+            background: #fee2e2;
+            border: 2px solid #ef4444;
+            color: #991b1b;
+        }
+        
+        .next-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .next-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .info-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+        }
+        
+        .info-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .info-section ol, .info-section ul {
+            margin-right: 20px;
+            line-height: 2;
+        }
+        
+        .info-section li {
+            margin: 10px 0;
+            font-size: 1.1em;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-size: 1.2em;
+            padding: 20px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .celebration {
+            text-align: center;
+            padding: 30px;
+            animation: fadeIn 1s;
+        }
+        
+        .celebration-emoji {
+            font-size: 5em;
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🕌 تطبيق تعلم الصلاة الذكي 🌙</h1>
+            <p>تعلم وتحدى نفسك!</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('times')">⏰ مواعيد الصلاة</button>
+            <button class="tab" onclick="showTab('challenge')">🎯 تحديات ذكية</button>
+            <button class="tab" onclick="showTab('learn')">📚 تعلم</button>
+        </div>
+        
+        <div class="content">
+            <!-- مواعيد الصلاة -->
+            <div id="times-content">
+                <h2 style="text-align: center; color: #667eea; margin-bottom: 20px;">مواعيد الصلاة اليوم 🕌</h2>
+                <div id="prayer-times" class="loading">جاري تحميل المواعيد...</div>
+                <p style="text-align: center; margin-top: 20px; color: #666;">📍 الإمارات العربية المتحدة 🇦🇪</p>
+            </div>
+            
+            <!-- التحديات الذكية -->
+            <div id="challenge-content" class="hidden">
+                <div class="score">
+                    النقاط: <span id="score">0</span> 🌟
+                    <span class="level-badge" id="level">مستوى: مبتدئ</span>
+                </div>
+                <div id="question-container"></div>
+            </div>
+            
+            <!-- قسم التعلم -->
+            <div id="learn-content" class="hidden">
+                <div class="info-section">
+                    <h3>🚿 خطوات الوضوء</h3>
+                    <ol>
+                        <li>النية في القلب 💭</li>
+                        <li>التسمية (بسم الله الرحمن الرحيم)</li>
+                        <li>غسل الكفين ثلاث مرات 🤲</li>
+                        <li>المضمضة والاستنشاق ثلاثاً</li>
+                        <li>غسل الوجه ثلاث مرات</li>
+                        <li>غسل اليدين إلى المرفقين ثلاثاً</li>
+                        <li>مسح الرأس مرة واحدة</li>
+                        <li>مسح الأذنين مرة واحدة 👂</li>
+                        <li>غسل القدمين إلى الكعبين ثلاثاً 🦶</li>
+                    </ol>
+                </div>
+                
+                <div class="info-section">
+                    <h3>🙏 خطوات الصلاة</h3>
+                    <ol>
+                        <li>استقبال القبلة والنية 🧭</li>
+                        <li>تكبيرة الإحرام (الله أكبر)</li>
+                        <li>قراءة سورة الفاتحة وما تيسر من القرآن 📖</li>
+                        <li>الركوع والتسبيح (سبحان ربي العظيم) 🙇</li>
+                        <li>الاعتدال من الركوع</li>
+                        <li>السجود والتسبيح (سبحان ربي الأعلى) 🤲</li>
+                        <li>الجلوس بين السجدتين</li>
+                        <li>السجود الثاني</li>
+                        <li>التشهد والصلاة الإبراهيمية</li>
+                        <li>التسليم عن اليمين والشمال 👋</li>
+                    </ol>
+                </div>
+                
+                <div class="info-section">
+                    <h3>✨ فضائل الصلاة</h3>
+                    <ul>
+                        <li>الصلاة عماد الدين وأول ما يُحاسب عليه العبد 🕌</li>
+                        <li>تنهى عن الفحشاء والمنكر</li>
+                        <li>تُكفر الذنوب والخطايا</li>
+                        <li>راحة وطمأنينة للقلب 💚</li>
+                        <li>سبب في دخول الجنة</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بنك الأسئلة حسب المستوى
+        const questionsBank = {
+            beginner: [
+                {
+                    question: "كم عدد الصلوات المفروضة في اليوم؟",
+                    options: ["3 صلوات", "5 صلوات", "7 صلوات", "4 صلوات"],
+                    correct: 1,
+                    explanation: "الصلوات المفروضة خمس: الفجر والظهر والعصر والمغرب والعشاء. قال النبي ﷺ: خمس صلوات كتبهن الله على العباد."
+                },
+                {
+                    question: "ما هي أول صلاة في اليوم؟",
+                    options: ["صلاة الظهر", "صلاة الفجر", "صلاة العصر", "صلاة المغرب"],
+                    correct: 1,
+                    explanation: "صلاة الفجر هي أول صلاة في اليوم وتكون قبل شروق الشمس، وهي من أعظم الصلوات عند الله."
+                },
+                {
+                    question: "كم عدد ركعات صلاة الظهر؟",
+                    options: ["2 ركعة", "3 ركعات", "4 ركعات", "5 ركعات"],
+                    correct: 2,
+                    explanation: "صلاة الظهر 4 ركعات، وهي من الصلوات الرباعية."
+                },
+                {
+                    question: "ماذا نقول في الركوع؟",
+                    options: ["الله أكبر", "سبحان ربي العظيم", "سبحان ربي الأعلى", "الحمد لله"],
+                    correct: 1,
+                    explanation: "في الركوع نقول: سبحان ربي العظيم (ثلاث مرات على الأقل)، وهو تعظيم لله تعالى."
+                },
+                {
+                    question: "ماذا نقول في السجود؟",
+                    options: ["سبحان ربي العظيم", "سبحان ربي الأعلى", "الله أكبر", "استغفر الله"],
+                    correct: 1,
+                    explanation: "في السجود نقول: سبحان ربي الأعلى (ثلاث مرات على الأقل)، والسجود هو أقرب ما يكون العبد من ربه."
+                },
+                {
+                    question: "كم مرة نغسل اليدين في الوضوء؟",
+                    options: ["مرة واحدة", "مرتين", "ثلاث مرات", "أربع مرات"],
+                    correct: 2,
+                    explanation: "نغسل اليدين ثلاث مرات في الوضوء، وهذا من سنة النبي ﷺ."
+                },
+                {
+                    question: "ما هي القبلة التي نستقبلها في الصلاة؟",
+                    options: ["الشرق", "الغرب", "الكعبة المشرفة", "الشمال"],
+                    correct: 2,
+                    explanation: "نستقبل الكعبة المشرفة في مكة المكرمة، قال تعالى: {فَوَلِّ وَجْهَكَ شَطْرَ الْمَسْجِدِ الْحَرَامِ}."
+                },
+                {
+                    question: "كم عدد ركعات صلاة المغرب؟",
+                    options: ["2 ركعة", "3 ركعات", "4 ركعات", "5 ركعات"],
+                    correct: 1,
+                    explanation: "صلاة المغرب 3 ركعات، وهي الصلاة الوحيدة الثلاثية في الصلوات المفروضة."
+                }
+            ],
+            intermediate: [
+                {
+                    question: "ما هي أركان الوضوء الأساسية؟",
+                    options: [
+                        "النية والتسمية فقط",
+                        "غسل الوجه واليدين والرجلين ومسح الرأس",
+                        "غسل اليدين ثلاث مرات فقط",
+                        "المضمضة والاستنشاق فقط"
+                    ],
+                    correct: 1,
+                    explanation: "أركان الوضوء: النية، وغسل الوجه، وغسل اليدين إلى المرفقين، ومسح الرأس، وغسل الرجلين إلى الكعبين، والترتيب والموالاة."
+                },
+                {
+                    question: "ما حكم من نسي ركعة في الصلاة وتذكر بعد التسليم؟",
+                    options: [
+                        "يعيد الصلاة كاملة",
+                        "يأتي بالركعة ويسجد سجود السهو",
+                        "لا شيء عليه",
+                        "يكفيه الاستغفار"
+                    ],
+                    correct: 1,
+                    explanation: "من نسي ركعة يقوم ويأتي بها ثم يسجد سجود السهو بعد السلام، لأن النبي ﷺ فعل ذلك عندما سها."
+                },
+                {
+                    question: "كم عدد السجدات في الصلاة الرباعية؟",
+                    options: ["4 سجدات", "6 سجدات", "8 سجدات", "10 سجدات"],
+                    correct: 2,
+                    explanation: "في كل ركعة سجدتان، والصلاة الرباعية 4 ركعات، إذاً: 4 × 2 = 8 سجدات."
+                },
+                {
+                    question: "ما هي شروط صحة الصلاة؟",
+                    options: [
+                        "الوضوء فقط",
+                        "الوضوء واستقبال القبلة وستر العورة ودخول الوقت والنية",
+                        "القراءة والركوع فقط",
+                        "الوقوف والسجود فقط"
+                    ],
+                    correct: 1,
+                    explanation: "شروط صحة الصلاة: الطهارة من الحدث والنجس، ستر العورة، استقبال القبلة، دخول الوقت، والنية."
+                },
+                {
+                    question: "متى يكون سجود السهو؟",
+                    options: [
+                        "عند الزيادة أو النقصان أو الشك في الصلاة",
+                        "في كل صلاة",
+                        "فقط عند نسيان ركعة",
+                        "لا يوجد سجود سهو"
+                    ],
+                    correct: 0,
+                    explanation: "سجود السهو يكون عند الزيادة (مثل زيادة ركعة)، أو النقصان (مثل ترك واجب)، أو الشك في عدد الركعات."
+                },
+                {
+                    question: "ما هي أركان الصلاة؟",
+                    options: [
+                        "القيام والركوع فقط",
+                        "14 ركناً تشمل القيام والركوع والسجود والقراءة وغيرها",
+                        "الوضوء والقبلة فقط",
+                        "الفاتحة فقط"
+                    ],
+                    correct: 1,
+                    explanation: "أركان الصلاة 14: القيام، تكبيرة الإحرام، قراءة الفاتحة، الركوع، الاعتدال، السجود الأول، الجلوس بين السجدتين، السجود الثاني، الجلوس الأخير، التشهد الأخير، الصلاة على النبي، التسليمة الأولى، الطمأنينة، والترتيب."
+                }
+            ],
+            advanced: [
+                {
+                    question: "ما الفرق بين أركان الصلاة وواجباتها وسننها؟",
+                    options: [
+                        "لا فرق بينهم",
+                        "الأركان لا تسقط سهواً والواجبات تسقط بالسهو والسنن مستحبة",
+                        "كلهم يجب فعلهم",
+                        "الأركان فقط مهمة"
+                    ],
+                    correct: 1,
+                    explanation: "الأركان: لا تسقط عمداً ولا سهواً وتبطل الصلاة بتركها. الواجبات: تسقط بالسهو ويُجبرها سجود السهو. السنن: مستحبة ولا يلزم سجود سهو بتركها."
+                },
+                {
+                    question: "ما حكم صلاة الجماعة للرجال؟",
+                    options: [
+                        "سنة مؤكدة",
+                        "واجبة",
+                        "فرض كفاية",
+                        "مستحبة فقط"
+                    ],
+                    correct: 1,
+                    explanation: "صلاة الجماعة واجبة على الرجال في المساجد على الراجح من أقوال العلماء، لقوله ﷺ: من سمع النداء فلم يأته فلا صلاة له إلا من عذر."
+                },
+                {
+                    question: "كيف يُصلى على النبي ﷺ في التشهد الأخير؟",
+                    options: [
+                        "اللهم صل على محمد فقط",
+                        "الصلاة الإبراهيمية الكاملة",
+                        "أي دعاء",
+                        "لا يلزم الصلاة على النبي"
+                    ],
+                    correct: 1,
+                    explanation: "يُصلى على النبي بالصلاة الإبراهيمية: اللهم صل على محمد وعلى آل محمد كما صليت على إبراهيم وعلى آل إبراهيم إنك حميد مجيد، وهو ركن من أركان الصلاة."
+                },
+                {
+                    question: "ما حكم قراءة الفاتحة للمأموم في الصلاة الجهرية؟",
+                    options: [
+                        "واجبة في كل حال",
+                        "لا تجب إذا سمع الإمام",
+                        "مستحبة فقط",
+                        "محرمة"
+                    ],
+                    correct: 1,
+                    explanation: "على الراجح، إذا جهر الإمام فإن قراءته تكفي المأموم، لقوله ﷺ: من كان له إمام فقراءة الإمام له قراءة، وإن لم يسمع قراءة الإمام فيقرأ."
+                },
+                {
+                    question: "متى يكون سجود السهو قبل السلام ومتى يكون بعده؟",
+                    options: [
+                        "دائماً قبل السلام",
+                        "دائماً بعد السلام",
+                        "قبل السلام للنقص وبعده للزيادة على قول",
+                        "لا فرق"
+                    ],
+                    correct: 2,
+                    explanation: "على أحد الأقوال: إذا كان السهو نقصاً فسجود السهو قبل السلام، وإن كان زيادة فبعد السلام، لكن الأمر واسع والمذاهب تختلف في ذلك."
+                }
+            ]
+        };
+
+        let score = 0;
+        let level = 'beginner';
+        let currentQuestionIndex = 0;
+        let usedQuestions = [];
+
+        // عرض التبويبات
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('times-content').classList.add('hidden');
+            document.getElementById('challenge-content').classList.add('hidden');
+            document.getElementById('learn-content').classList.add('hidden');
+            
+            document.getElementById(tab + '-content').classList.remove('hidden');
+            
+            if (tab === 'challenge') {
+                showQuestion();
+            }
+        }
+
+        // جلب مواعيد الصلاة
+        async function getPrayerTimes() {
+            const defaultTimings = {
+                'Fajr': '05:15',
+                'Dhuhr': '12:25',
+                'Asr': '15:45',
+                'Maghrib': '18:20',
+                'Isha': '19:50'
+            };
+            
+            try {
+                const response = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Dubai&country=United%20Arab%20Emirates&method=4');
+                const data = await response.json();
+                
+                if (data.code === 200 && data.data && data.data.timings) {
+                    displayPrayerTimes(data.data.timings);
+                } else {
+                    displayPrayerTimes(defaultTimings);
+                }
+            } catch (error) {
+                displayPrayerTimes(defaultTimings);
+            }
+        }
+        
+        function displayPrayerTimes(timings) {
+            const prayerNames = {
+                'Fajr': 'الفجر 🌅',
+                'Dhuhr': 'الظهر ☀️',
+                'Asr': 'العصر 🌤️',
+                'Maghrib': 'المغرب 🌆',
+                'Isha': 'العشاء 🌙'
+            };
+            
+            let html = '';
+            for (const [key, arabicName] of Object.entries(prayerNames)) {
+                const time = timings[key] || '--:--';
+                html += `
+                    <div class="prayer-time">
+                        <span class="prayer-name">${arabicName}</span>
+                        <span class="prayer-clock">${time}</span>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('prayer-times').innerHTML = html;
+        }
+
+        // عرض سؤال جديد
+        function showQuestion() {
+            const questions = questionsBank[level];
+            
+            // إذا انتهت الأسئلة، أعد البداية
+            if (usedQuestions.length >= questions.length) {
+                usedQuestions = [];
+            }
+            
+            // اختر سؤالاً لم يُستخدم
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * questions.length);
+            } while (usedQuestions.includes(randomIndex));
+            
+            usedQuestions.push(randomIndex);
+            const question = questions[randomIndex];
+            
+            let html = `
+                <div class="challenge-card">
+                    <div class="question">🤔 ${question.question}</div>
+                    <div class="options">
+            `;
+            
+            question.options.forEach((option, index) => {
+                html += `<div class="option" onclick="checkAnswer(${index}, ${question.correct}, '${question.explanation.replace(/'/g, "\\'")}')">
+                    ${option}
+                </div>`;
+            });
+            
+            html += `
+                    </div>
+                    <div id="feedback-area"></div>
+                </div>
+            `;
+            
+            document.getElementById('question-container').innerHTML = html;
+        }
+
+        // فحص الإجابة
+        function checkAnswer(selected, correct, explanation) {
+            const options = document.querySelectorAll('.option');
+            
+            // منع النقر مرة أخرى
+            options.forEach(opt => {
+                opt.style.cursor = 'not-allowed';
+                opt.onclick = null;
+            });
+            
+            // تلوين الإجابات
+            if (selected === correct) {
+                options[selected].classList.add('correct');
+                score += 10;
+                showFeedback(true, explanation);
+            } else {
+                options[selected].classList.add('wrong');
+                options[correct].classList.add('correct');
+                showFeedback(false, explanation);
+            }
+            
+            // تحديث النقاط والمستوى
+            document.getElementById('score').textContent = score;
+            updateLevel();
+        }
+
+        // عرض التغذية الراجعة
+        function showFeedback(isCorrect, explanation) {
+            const feedbackClass = isCorrect ? 'correct' : 'incorrect';
+            const emoji = isCorrect ? '🎉' : '💪';
+            const title = isCorrect ? 'إجابة صحيحة!' : 'حاول مرة أخرى';
+            
+            const html = `
+                <div class="feedback ${feedbackClass}">
+                    <strong>${emoji} ${title}</strong>
+                    <p style="margin-top: 10px;">${explanation}</p>
+                </div>
+                <button class="next-btn" onclick="showQuestion()">سؤال جديد ➡️</button>
+            `;
+            
+            document.getElementById('feedback-area').innerHTML = html;
+        }
+
+        // تحديث المستوى
+        function updateLevel() {
+            const levelBadge = document.getElementById('level');
+            
+            if (score >= 100 && level === 'beginner') {
+                level = 'intermediate';
+                levelBadge.textContent = 'مستوى: متوسط';
+                showLevelUp('متوسط');
+            } else if (score >= 200 && level === 'intermediate') {
+                level = 'advanced';
+                levelBadge.textContent = 'مستوى: متقدم';
+                showLevelUp('متقدم');
+            }
+        }
+
+        // عرض رسالة الترقية
+        function showLevelUp(newLevel) {
+            const celebration = document.createElement('div');
+            celebration.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: white;
+                padding: 40px;
+                border-radius: 20px;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+                z-index: 1000;
+                text-align: center;
+                animation: slideUp 0.5s;
+            `;
+            celebration.innerHTML = `
+                <div class="celebration-emoji">🎊</div>
+                <h2 style="color: #667eea; margin: 20px 0;">مبروك!</h2>
+                <p style="font-size: 1.3em;">وصلت إلى المستوى ${newLevel}!</p>
+                <button class="next-btn" onclick="this.parentElement.remove()">متابعة 🚀</button>
+            `;
+            document.body.appendChild(celebration);
+            
+            setTimeout(() => {
+                celebration.remove();
+            }, 5000);
+        }
+
+        // تحميل مواعيد الصلاة عند فتح الصفحة
+        getPrayerTimes();
+    </script>
+</body>
+</html>
